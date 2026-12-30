@@ -21,6 +21,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      - name: Check the workflows
+        run: uvx --from actionlint-py==1.7.7.23 actionlint
+
       - name: Run tests
         run: uv run pytest -q
 

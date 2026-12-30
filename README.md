@@ -64,6 +64,11 @@ on:
     branches: [main]
     paths: ['slides/**', 'assets/**']
 
+permissions:       # the reusable workflow can't ask for more than this
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   publish:
     uses: jenningsanderson/slides/.github/workflows/publish.yml@main
