@@ -158,6 +158,10 @@ jobs:
     if: ${{ inputs.provider == 's3' }}
     needs: build
     runs-on: ubuntu-latest
+    env:
+      # `if:` conditions can't read secrets, so work these out here.
+      HAS_ROLE: ${{ secrets.AWS_ROLE_ARN != '' }}
+      HAS_KEYS: ${{ secrets.AWS_ACCESS_KEY_ID != '' }}
     steps:
       - name: Download build artifact
         uses: actions/download-artifact@v4
@@ -167,7 +171,7 @@ jobs:
 
       # Authenticate via OIDC role (preferred — no long-lived credentials).
       - name: Configure AWS credentials (OIDC)
-        if: ${{ secrets.AWS_ROLE_ARN != '' }}
+        if: ${{ env.HAS_ROLE == 'true' }}
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
@@ -175,7 +179,7 @@ jobs:
 
       # Fall back to static key credentials when no OIDC role is configured.
       - name: Configure AWS credentials (static keys)
-        if: ${{ secrets.AWS_ROLE_ARN == '' && secrets.AWS_ACCESS_KEY_ID != '' }}
+        if: ${{ env.HAS_ROLE != 'true' && env.HAS_KEYS == 'true' }}
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}

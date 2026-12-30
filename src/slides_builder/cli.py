@@ -89,14 +89,10 @@ def _cmd_serve(args: argparse.Namespace) -> None:
     title    = cfg_mod.resolve(cfg, "title",    args.title,    "Slides")
     base_url = cfg_mod.resolve(cfg, "base_url", args.base_url, "")
     output   = cfg_mod.resolve(cfg, "output",   args.output,   "index.html")
-    port     = cfg_mod.resolve(cfg, "serve.port" if "serve" in cfg else "port",
-                                getattr(args, "port", None), 3000)
-    no_open  = cfg_mod.resolve(cfg, "no_open",  args.no_open,  False)
-
-    # serve.port nesting
-    if isinstance(cfg.get("serve"), dict):
-        port    = cfg_mod.resolve(cfg["serve"], "port",    getattr(args, "port", None),    3000)
-        no_open = cfg_mod.resolve(cfg["serve"], "no_open", args.no_open, False)
+    # port and no_open live under "serve:", or at the top level
+    serve_cfg = cfg["serve"] if isinstance(cfg.get("serve"), dict) else cfg
+    port     = cfg_mod.resolve(serve_cfg, "port",    args.port,    3000)
+    no_open  = cfg_mod.resolve(serve_cfg, "no_open", args.no_open, False)
 
     run_server(
         slides_dir=args.slides_dir,
@@ -332,9 +328,9 @@ examples:
     _add_output(sp)
     _add_title(sp)
     _add_base_url(sp)
-    sp.add_argument("--port", type=int, default=0,
+    sp.add_argument("--port", type=int, default=None,
                     help="port to listen on; overrides config.yaml (default: 3000)")
-    sp.add_argument("--no-open", action="store_true",
+    sp.add_argument("--no-open", action="store_true", default=None,
                     help="do not open the browser automatically")
     sp.set_defaults(func=_cmd_serve)
 
